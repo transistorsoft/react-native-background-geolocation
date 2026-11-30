@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+* [Docs] `activity.stopDetectionDelay` (iOS) is in milliseconds, which its documentation didn't say. Before version 5 it was in minutes. The migration guide now lists the change. Multiply an older value by 60000: `2` (minutes) becomes `120000` (#2691) (WO-210)
+
 ## 5.9.1 &mdash; 2026-11-25
 
 * [Changed][Android] The Android setup no longer asks for `shrinkResources false`: release builds can shrink resources, and an app that set it for an older version can remove it. Resources you name only in your config (`app.notification.smallIcon`, `largeIcon`, `layout`) need a keep file in your app, and a release build that shrinks resources may leave out the SDK's debug sounds. See help/INSTALL-ANDROID-AUTO.md (WO-200)

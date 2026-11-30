@@ -295,7 +295,7 @@ Each group is a separate Dart class. See API docs for details.
 | `motionTriggerDelay`             | `activity`       | `motionTriggerDelay`                | Android only                          |
 | `triggerActivities`              | `activity`       | `triggerActivities`                 | Android only                          |
 | `disableMotionActivityUpdates`    | `activity`       | `disableMotionActivityUpdates`       | iOS only                              |
-| `stopDetectionDelay`             | `activity`       | `stopDetectionDelay`                | iOS only                              |
+| `stopDetectionDelay`             | `activity`       | `stopDetectionDelay`                | iOS only. Milliseconds (v4: minutes) |
 | `persistMode`                    | `persistence`    | `persistMode`                       |                                       |
 | `maxDaysToPersist`               | `persistence`    | `maxDaysToPersist`                  |                                       |
 | `maxRecordsToPersist`            | `persistence`    | `maxRecordsToPersist`               |                                       |
@@ -314,6 +314,8 @@ Each group is a separate Dart class. See API docs for details.
   - Using the legacy flat config will show warnings at runtime, but will **not** result in an error. Migration to the new grouped config is recommended for future compatibility.
 - **`Location.age` is in seconds:**
   - v4 reported an integer number of milliseconds; this version reports seconds with millisecond precision (e.g. `1.234`). If your code compares `age` against a millisecond value, divide that value by 1000.
+- **`stopDetectionDelay` is in milliseconds (iOS only):**
+  - v5 takes milliseconds; v4 took minutes. Multiply your old value by 60000: `2` (minutes) becomes `activity.stopDetectionDelay: 120000`. An old value left as it is, such as `2`, means 2 milliseconds.
 
 
 ## 🧪 Testing Your Migration

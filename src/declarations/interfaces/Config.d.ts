@@ -79,7 +79,7 @@ declare module "react-native-background-geolocation" {
   | Option      | Type      | Note                              |
   |-------------|-----------|-----------------------------------|
   | [[stopTimeout]] | `Integer` | __Default: `5`__.  The number of **minutes** to wait before turning off location-services after the ActivityRecognition System (ARS) detects the device is `STILL` |
-  | [[stopDetectionDelay]] | `Integer` | __Default: `0`__.  Number of **minutes** to delay the stop-detection system from being activated.|
+  | [[stopDetectionDelay]] | `Integer` | __Default: `0`__.  Number of **milliseconds** to delay the stop-detection system from being activated (v4 took minutes).|
   | [[disableStopDetection]] | `Boolean` | __Default: `false`__.  Disable accelerometer-based **Stop-detection System**. ⚠️ Not recommended|
   | [[disableMotionActivityUpdates]] | `Boolean` | __Default: `false`__.  Disable motion-activity updates (eg: "walking", "in_vehicle"). Requires permission from the user. ⚠️ The plugin is **HIGHLY** optimized to use the Motion API for improved battery performance.  You are **STRONLY** recommended to **NOT** disable this. |
 

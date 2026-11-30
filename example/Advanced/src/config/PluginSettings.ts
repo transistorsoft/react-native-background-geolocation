@@ -145,7 +145,7 @@ export const PLUGIN_SETTINGS: PluginSettings = {
     // Application
     {name: 'preventSuspend', group: 'app', dataType: 'boolean', inputType: 'toggle', values: [true, false], defaultValue: false},
     // Activity Recognition
-    {name: 'stopDetectionDelay', group: 'activity', dataType: 'integer', inputType: 'stepper', values: [0, 1, 5, 10, 15], defaultValue: 0}
+    {name: 'stopDetectionDelay', group: 'activity', dataType: 'integer', inputType: 'stepper', values: [0, 60000, 300000, 600000, 900000], defaultValue: 0}
   ],
   android: [
     // Geolocation

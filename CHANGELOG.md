@@ -9,6 +9,10 @@
 * [Fixed][iOS] While the device is stationary, failures of the SDK's own location check for movement no longer reach the `onLocation` error callback (WO-224)
 * [Fixed][Android] The headless task runs again on React Native 0.89. With the app terminated, every headless event was dropped with "You should not use ReactNativeHost directly in the New Architecture". React Native 0.89 removed `DefaultNewArchitectureEntryPoint.bridgelessEnabled`, which the plugin read to detect the New Architecture, so it fell back to the old bridge's `getReactNativeHost()`, which throws in the New Architecture.
 * [Changed] Requires `tslocationmanager` 4.8.0 on Android (`4.8.+`, was `4.7.+`) and TSLocationManager 4.10.0 on iOS (`~> 4.10.0`, was `~> 4.9.0`; `.upToNextMinor(from: "4.10.0")` with Swift Package Manager), which carry the `getCurrentPosition()` changes above. The build overrides an `ext.tslocationmanagerVersion` older than 4.8.0, with a warning. With CocoaPods, run `pod update TSLocationManager` after upgrading: `pod install` alone keeps the version in `Podfile.lock` (WO-224)
+* [Types] Requires `@transistorsoft/background-geolocation-types` 5.5.0. `CurrentPositionRequest`
+  declares `allowStale`, so `getCurrentPosition({allowStale: false})` now compiles. The package also
+  ships an ES module build beside the CommonJS one (types 5.4.0), so Angular no longer warns that it
+  "is not ESM" (WO-224)
 * [Docs] Correction to the 5.5.0 entry "`getCurrentPosition()` rejected with a `408` timeout": when no new location arrives before the `timeout`, iOS resolves with the newest cached location whatever its age, not only one that satisfies `maximumAge`, so that entry's last sentence does not hold. Android has done the same since `tslocationmanager` 4.5.1. Check the returned location's `timestamp`, or pass `allowStale: false` (WO-224)
 * [Docs] `activity.stopDetectionDelay` (iOS) is in milliseconds, which its documentation didn't say. Before version 5 it was in minutes. The migration guide now lists the change. Multiply an older value by 60000: `2` (minutes) becomes `120000` (#2691) (WO-210)
 

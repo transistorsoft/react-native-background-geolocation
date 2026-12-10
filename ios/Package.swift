@@ -21,7 +21,7 @@ let package = Package(
         // (scripts/preflight.sh fails when their minimums differ). The podspec's TSLOCATIONMANAGER_VERSION
         // override has no SwiftPM equivalent. The BackgroundGeolocation product re-exports
         // TSBackgroundFetch, which this bridge does not import. (WO-189)
-        .package(url: "https://github.com/transistorsoft/native-background-geolocation.git", .upToNextMinor(from: "4.9.0")),
+        .package(url: "https://github.com/transistorsoft/native-background-geolocation.git", .upToNextMinor(from: "4.10.0")),
     ],
     targets: [
         .target(

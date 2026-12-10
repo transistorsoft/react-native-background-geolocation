@@ -181,7 +181,7 @@ public class HeadlessTaskManager implements HeadlessJsTaskEventListener {
     }
 
     private ReactContext getReactContext(Context context) {
-        if (isBridglessArchitectureEnabled()) {
+        if (isBridglessArchitectureEnabled(context)) {
             Object reactHost = getReactHost(context);
             Assertions.assertNotNull(reactHost, "getReactHost() is null in New Architecture");
             try {
@@ -207,7 +207,7 @@ public class HeadlessTaskManager implements HeadlessJsTaskEventListener {
         if (mIsInitializingReactContext.compareAndSet(false, true)) {
             TSLog.d( "[createReactContextAndScheduleTask] initialize ReactContext");
             final Object reactHost = getReactHost(context);
-            if (isBridglessArchitectureEnabled()) { // NEW arch
+            if (isBridglessArchitectureEnabled(context)) { // NEW arch
                 ReactInstanceEventListener callback = new ReactInstanceEventListener() {
                     @Override
                     public void onReactContextInitialized(@NonNull ReactContext reactContext) {
@@ -247,14 +247,25 @@ public class HeadlessTaskManager implements HeadlessJsTaskEventListener {
     /**
      * Return true if this app is running with RN's bridgeless architecture.
      * Cheers to @mikehardy for this idea.
+     * @param context
      * @return
      */
-    private boolean isBridglessArchitectureEnabled() {
+    private boolean isBridglessArchitectureEnabled(Context context) {
+        Class<?> entryPoint;
         try {
-            Class<?> entryPoint = Class.forName("com.facebook.react.defaults.DefaultNewArchitectureEntryPoint");
+            entryPoint = Class.forName("com.facebook.react.defaults.DefaultNewArchitectureEntryPoint");
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+        try {
             Method bridgelessEnabled = entryPoint.getMethod("getBridgelessEnabled");
             Object result = bridgelessEnabled.invoke(null);
             return (result == Boolean.TRUE);
+        } catch (NoSuchMethodException e) {
+            // React Native 0.89 removed getBridgelessEnabled(): bridgeless is always on there.
+            // RN 0.71 and 0.72 never had the getter, but they have no ReactHost either, so
+            // they keep the bridge.
+            return getReactHost(context) != null;
         } catch (Exception e) {
             return false;
         }

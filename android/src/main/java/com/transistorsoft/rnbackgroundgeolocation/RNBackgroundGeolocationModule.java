@@ -637,6 +637,7 @@ public class RNBackgroundGeolocationModule
         if (options.hasKey("persist"))         { builder.setPersist(options.getBoolean("persist")); }
         if (options.hasKey("timeout"))         { builder.setTimeout(options.getInt("timeout")); }
         if (options.hasKey("maximumAge"))      { builder.setMaximumAge((long) options.getInt("maximumAge")); }
+        if (options.hasKey("allowStale"))      { builder.setAllowStale(options.getBoolean("allowStale")); }
         if (options.hasKey("desiredAccuracy")) { builder.setDesiredAccuracy(options.getInt("desiredAccuracy")); }
 
         getAdapter().getCurrentPosition(builder.build());

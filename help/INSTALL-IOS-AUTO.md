@@ -28,7 +28,7 @@ to configure for it:
 $ npx react-native spm add --deintegrate   # an existing CocoaPods app: removes CocoaPods, adds the packages
 ```
 
-- Xcode resolves `native-background-geolocation` (TSLocationManager 4.9.x) and `transistor-background-fetch`
+- Xcode resolves `native-background-geolocation` (TSLocationManager 4.10.x) and `transistor-background-fetch`
   from GitHub at build time; allow `github.com` if you build behind a proxy.
 - Your app's iOS deployment target must be 15.0 or later.
 - Use one package manager for the whole app. In Swift Package Manager mode every plugin builds through it,

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+* [Changed][iOS] Expo: the config plugin adds TSLocationManager's specs repo, `https://github.com/transistorsoft/Specs.git`, to the app's CocoaPods sources. CocoaPods trunk has taken no new versions since 2026-12-02, so TSLocationManager releases after 4.9.1 are published there. With Expo SDK 51 and later, `npx expo prebuild` needs no `extraPods` entry for TSLocationManager. An entry of yours is left as it is: remove the 4.10.0 `podspec` entry from 5.10.0's notes, which keeps the app on that one version. Expo SDK 50 still needs `{ "name": "TSLocationManager", "source": "https://github.com/transistorsoft/Specs.git" }` in `expo-build-properties`' `ios.extraPods`. In an `ios` folder you keep, run `pod update TSLocationManager` once (WO-217)
+
 ## 5.10.0 &mdash; 2026-12-10
 
 * [Changed][iOS] With CocoaPods, this version needs one change to your app. CocoaPods trunk has accepted no new versions since 2026-12-02, so its newest TSLocationManager is 4.9.1, and this version requires 4.10.0. Without the change, `pod install` fails with `CocoaPods could not find compatible versions for pod "TSLocationManager"`, followed by `None of your spec sources contain a spec satisfying the dependency` or by a line blaming a higher minimum deployment target, which is not the cause. React Native 0.88 and later can build with Swift Package Manager instead, experimental in React Native (help/INSTALL-IOS-AUTO.md). To stay on CocoaPods, name the 4.10.0 podspec in your app. The line names one version: change it in the URL to take a later 4.10.x:

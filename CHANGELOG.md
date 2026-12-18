@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* [Changed][iOS] Expo: the config plugin adds TSLocationManager's specs repo, `https://github.com/transistorsoft/Specs.git`, to the app's CocoaPods sources. CocoaPods trunk has taken no new versions since 2026-12-02, so TSLocationManager releases after 4.9.1 are published there. With Expo SDK 51 and later, `npx expo prebuild` needs no `extraPods` entry for TSLocationManager. An entry of yours is left as it is: remove the 4.10.0 `podspec` entry from 5.10.0's notes, which keeps the app on that one version. Expo SDK 50 still needs `{ "name": "TSLocationManager", "source": "https://github.com/transistorsoft/Specs.git" }` in `expo-build-properties`' `ios.extraPods`. In an `ios` folder you keep, run `pod update TSLocationManager` once (WO-217)
+* [Changed][iOS] Expo: the config plugin adds TSLocationManager's specs repo, `https://specs.transistorsoft.com/` (a CocoaPods CDN; the git URL `https://github.com/transistorsoft/Specs.git` serves the same podspecs), to the app's CocoaPods sources. CocoaPods trunk has taken no new versions since 2026-12-02, so TSLocationManager releases after 4.9.1 are published there. With Expo SDK 51 and later, `npx expo prebuild` needs no `extraPods` entry for TSLocationManager. An entry of yours is left as it is: remove the 4.10.0 `podspec` entry from 5.10.0's notes, which keeps the app on that one version. Expo SDK 50 still needs `{ "name": "TSLocationManager", "source": "https://specs.transistorsoft.com/" }` in `expo-build-properties`' `ios.extraPods`. In an `ios` folder you keep, run `pod update TSLocationManager` once (WO-217)
 
 ## 5.10.0 &mdash; 2026-12-10
 

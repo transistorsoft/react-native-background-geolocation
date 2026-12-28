@@ -35,6 +35,7 @@ import org.json.JSONObject;
 
 import com.transistorsoft.locationmanager.config.TSConfig;
 import com.transistorsoft.locationmanager.config.edit.Editor;
+import com.transistorsoft.locationmanager.event.EventManager;
 import com.transistorsoft.locationmanager.event.EventName;
 import com.transistorsoft.locationmanager.event.FinishHeadlessTaskEvent;
 import com.transistorsoft.locationmanager.event.HeadlessEvent;
@@ -411,6 +412,9 @@ public class RNBackgroundGeolocationModule
                 TSLog.w(TSLog.warn("#ready already called.  Ignored config since reset: false"));
                 response.resolve(getState());
             }
+            // (WO-244) The ready() that set mReady can have been a headless task's, which the SDK ignores.  This one is
+            // then the reopened app's own, and without this the SDK holds its events for good.
+            EventManager.getInstance(getReactApplicationContext()).ready();
             return;
         }
         mReady = true;

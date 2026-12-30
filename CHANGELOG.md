@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 5.10.1 &mdash; 2026-12-30
 
 * [Changed][iOS] Expo: the config plugin adds TSLocationManager's specs repo, `https://specs.transistorsoft.com/` (a CocoaPods CDN; the git URL `https://github.com/transistorsoft/Specs.git` serves the same podspecs), to the app's CocoaPods sources. CocoaPods trunk has taken no new versions since 2026-12-02, so TSLocationManager releases after 4.9.1 are published there. With Expo SDK 51 and later, `npx expo prebuild` needs no `extraPods` entry for TSLocationManager. An entry of yours is left as it is: remove the 4.10.0 `podspec` entry from 5.10.0's notes, which keeps the app on that one version. Expo SDK 50 still needs `{ "name": "TSLocationManager", "source": "https://specs.transistorsoft.com/" }` in `expo-build-properties`' `ios.extraPods`. In an `ios` folder you keep, run `pod update TSLocationManager` once (WO-217)
 * [Fixed][Android] An app whose headless task calls `BackgroundGeolocation.ready()` gets its events again when it is reopened. React Native keeps the plugin alive when the app's Activity is destroyed and its process lives on, so after the headless task's call the plugin took the reopened app's own `ready()` for a repeat and only applied its config (`#ready already called. Redirecting to #setConfig` in the log). The SDK holds events after headless mode until the app calls `ready()`, was never told that it had, and no listener received anything until the process restarted. Tracking itself carried on (WO-244)

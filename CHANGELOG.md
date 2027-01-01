@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+* [Fixed][Android] Reloading React Native inside a running app (a CodePush or `expo-updates` restart, or a dev reload) no longer repeats events or leaks the previous React instance. The old instance's listeners stayed registered with the SDK. With the New Architecture, each reload made every event reach JavaScript one more time; on both architectures, each old instance stayed in memory. The plugin now closes an instance's listeners when React Native tears it down. After a reload, your listeners receive events once your app calls `BackgroundGeolocation.ready()` again. With the New Architecture, an app that didn't call it used to receive them through the old instance. Thanks to @AmitShwarts (#2681)
+
 ## 5.10.1 &mdash; 2026-12-30
 
 * [Changed][iOS] Expo: the config plugin adds TSLocationManager's specs repo, `https://specs.transistorsoft.com/` (a CocoaPods CDN; the git URL `https://github.com/transistorsoft/Specs.git` serves the same podspecs), to the app's CocoaPods sources. CocoaPods trunk has taken no new versions since 2026-12-02, so TSLocationManager releases after 4.9.1 are published there. With Expo SDK 51 and later, `npx expo prebuild` needs no `extraPods` entry for TSLocationManager. An entry of yours is left as it is: remove the 4.10.0 `podspec` entry from 5.10.0's notes, which keeps the app on that one version. Expo SDK 50 still needs `{ "name": "TSLocationManager", "source": "https://specs.transistorsoft.com/" }` in `expo-build-properties`' `ios.extraPods`. In an `ios` folder you keep, run `pod update TSLocationManager` once (WO-217)
@@ -34,11 +38,6 @@
 * [Added][iOS] Support for React Native's Swift Package Manager app mode (React Native 0.88 or later, `npx react-native spm`; experimental in React Native). The plugin ships `ios/Package.swift`, which React Native's autolinker uses as it is; CocoaPods apps are unchanged. The package requires `native-background-geolocation` `.upToNextMinor(from: "4.9.0")`, the same TSLocationManager as the podspec, and iOS 15, and it carries the plugin's privacy manifest. With react-native-background-fetch 4.5.0 or later, which ships its own `Package.swift`, both plugins share one TSBackgroundFetch. Expo apps stay on CocoaPods. See help/INSTALL-IOS-AUTO.md (WO-189)
 * [Changed][iOS] Requires TSLocationManager 4.9.0 (`~> 4.9.0`, was `~> 4.8.0`). TSLocationManager 4.9.0 requires TSBackgroundFetch 4.2.1 or any later 4.x, and iOS 15: your app's iOS deployment target must be 15.0 or later. The plugin can now be used together with react-native-background-fetch 4.5.0 and later, which requires TSBackgroundFetch 4.2: before, CocoaPods could not resolve an app with both. After upgrading, run `pod update TSLocationManager TSBackgroundFetch`: `pod install` alone keeps the versions in `Podfile.lock`. Use one package manager for both plugins (WO-194)
 
-* [Fixed][Android] Every in-process React reload (`ReactHost.reload()`, a CodePush restart, a dev reload) leaked
-  the whole previous React instance. The module registers its event callbacks with the SDK's process-wide
-  `EventManager` and closed them only before registering again in the same instance, so each old instance stayed
-  registered, with its `ReactApplicationContext`. React Native 0.74+ tears native modules down only through
-  `invalidate()`, which the module now overrides to close its own subscriptions.
 * [Fixed][iOS] An app built with Xcode 27 failed with "The iOS Simulator deployment target
   'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0" in target `RNBackgroundGeolocation-TSLocationManagerPrivacy`. The
   podspec's iOS minimum was 12.0, which CocoaPods gives to the plugin's privacy bundle, and Xcode 27 builds nothing

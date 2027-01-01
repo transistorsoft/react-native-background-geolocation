@@ -86,6 +86,7 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            all { forkEvery = 1 }   // One JVM per test class: the SDK's singletons outlive a test.
         }
     }
 }

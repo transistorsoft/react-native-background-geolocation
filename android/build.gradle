@@ -10,6 +10,8 @@ def DEFAULT_TARGET_SDK_VERSION                      = 35
 // Plugin dependencies
 def DEFAULT_PLAY_SERVICES_LOCATION_VERSION          = "21.3.0"
 def DEFAULT_TSLOCATIONMANAGER_VERSION               = "4.8.+"
+// (WO-246) The oldest SDK this plugin compiles against: the first with stopWatchPosition(TSWatchPositionRequest).
+def MIN_TSLOCATIONMANAGER_VERSION                   = "4.8.3"
 def DEFAULT_OK_HTTP_VERSION                         = "4.12.0"
 def DEFAULT_ANDROID_PERMISSIONS_VERSION             = "2.1.6"
 def DEFAULT_EVENTBUS_VERSION                        = "3.3.1"
@@ -99,7 +101,7 @@ repositories{
 
 dependencies {
     def playServicesLocationVersion = safeExtGet('playServicesLocationVersion', safeExtGet('googlePlayServicesLocationVersion', DEFAULT_PLAY_SERVICES_LOCATION_VERSION))
-    def tslocationmanagerVersion = ensureTSLocationManagerVersion(safeExtGet('tslocationmanagerVersion', DEFAULT_TSLOCATIONMANAGER_VERSION), DEFAULT_TSLOCATIONMANAGER_VERSION)
+    def tslocationmanagerVersion = ensureTSLocationManagerVersion(safeExtGet('tslocationmanagerVersion', DEFAULT_TSLOCATIONMANAGER_VERSION), MIN_TSLOCATIONMANAGER_VERSION)
     implementation "com.facebook.react:react-native:${safeExtGet('reactNativeVersion', '+')}"
 
     def locationMajorVersion = playServicesLocationVersion.split('\\.')[0] as int

@@ -107,6 +107,11 @@ public class RNBackgroundGeolocationModule
     private final List<AutoCloseable> mSubscriptions = new ArrayList<>();
     private AutoCloseable mPlayServicesSubscription;
 
+    // (WO-246) The watch this module started.  The SDK runs one per process, and after a reload it may be the new module's.
+    private final Object mWatchLock = new Object();
+    private TSWatchPositionRequest mWatchRequest;
+    private boolean mInvalidated = false;
+
     // Map of event listener-counts
     private final HashMap<String, Integer> mListeners = new HashMap<>();
     private List<String> mEvents = new ArrayList<>();
@@ -198,6 +203,15 @@ public class RNBackgroundGeolocationModule
     // The SDK's EventManager outlives React, so an open subscription keeps this React instance alive after a reload.
     @Override
     public void invalidate() {
+        final TSWatchPositionRequest watch;
+        synchronized (mWatchLock) {
+            mInvalidated = true;
+            watch = mWatchRequest;
+            mWatchRequest = null;
+        }
+        if (watch != null) {
+            getAdapter().stopWatchPosition(watch);
+        }
         for (AutoCloseable subscription : mSubscriptions) {
             closeSubscription(subscription);
         }
@@ -678,7 +692,15 @@ public class RNBackgroundGeolocationModule
         if (options.hasKey("persist"))         { builder.setPersist(options.getBoolean("persist")); }
         if (options.hasKey("desiredAccuracy")) { builder.setDesiredAccuracy(options.getInt("desiredAccuracy")); }
 
-        getAdapter().watchPosition(builder.build());
+        synchronized (mWatchLock) {
+            // (WO-246) The old architecture can still deliver a call from the old JavaScript: nothing would stop its watch.
+            if (mInvalidated) {
+                response.reject("watchPosition", "React Native has torn this module down");
+                return;
+            }
+            mWatchRequest = builder.build();
+            getAdapter().watchPosition(mWatchRequest);
+        }
         // TODO Implement watchId for android.
         response.resolve(-1);
     }

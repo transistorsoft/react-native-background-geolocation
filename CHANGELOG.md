@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+* [Fixed][Android] Reloading React Native inside a running app (a CodePush or `expo-updates` restart, or a dev reload) no longer repeats events or leaks the previous React instance. The old instance's listeners stayed registered with the SDK. With the New Architecture, each reload made every event reach JavaScript one more time; on both architectures, each old instance stayed in memory. The plugin now closes an instance's listeners when React Native tears it down. After a reload, your listeners receive events once your app calls `BackgroundGeolocation.ready()` again. With the New Architecture, an app that didn't call it used to receive them through the old instance. Thanks to @AmitShwarts (#2681)
+
 ## 5.10.1 &mdash; 2026-12-30
 
 * [Changed][iOS] Expo: the config plugin adds TSLocationManager's specs repo, `https://specs.transistorsoft.com/` (a CocoaPods CDN; the git URL `https://github.com/transistorsoft/Specs.git` serves the same podspecs), to the app's CocoaPods sources. CocoaPods trunk has taken no new versions since 2026-12-02, so TSLocationManager releases after 4.9.1 are published there. With Expo SDK 51 and later, `npx expo prebuild` needs no `extraPods` entry for TSLocationManager. An entry of yours is left as it is: remove the 4.10.0 `podspec` entry from 5.10.0's notes, which keeps the app on that one version. Expo SDK 50 still needs `{ "name": "TSLocationManager", "source": "https://specs.transistorsoft.com/" }` in `expo-build-properties`' `ios.extraPods`. In an `ios` folder you keep, run `pod update TSLocationManager` once (WO-217)

@@ -44,6 +44,9 @@ static NSString *const EVENT_AUTHORIZATION      = @"authorization";
 
 @implementation RNBackgroundGeolocation {
     BOOL ready;
+    // (WO-245) What this instance opened in the SDK, which outlives it: event name -> listener token, and watch ids.
+    NSMutableDictionary<NSString*, NSString*> *listenerTokens;
+    NSMutableSet<NSNumber*> *watchIds;
 }
 
 @synthesize locationManager;
@@ -63,6 +66,8 @@ RCT_EXPORT_MODULE();
     self = [super init];
     if (self) {
         ready = NO;
+        listenerTokens = [NSMutableDictionary new];
+        watchIds = [NSMutableSet new];
 
         // Build event-listener blocks
         // TSLocationManager instance
@@ -81,53 +86,53 @@ RCT_EXPORT_MODULE();
 -(void) registerEventListeners {
     __typeof(self) __weak me = self;
     
-    [locationManager onLocation:^(TSLocationEvent *event) {
+    listenerTokens[TSEventNameLocation] = [locationManager onLocation:^(TSLocationEvent *event) {
         [me sendEvent:EVENT_LOCATION body:[event toDictionary]];
     } failure:^(NSError *error) {
         [me sendEvent:EVENT_LOCATION body: @{@"error":@(error.code)}];
     }];
-    [locationManager onMotionChange:^(TSLocationEvent *event) {
+    listenerTokens[TSEventNameMotionChange] = [locationManager onMotionChange:^(TSLocationEvent *event) {
         [me sendEvent:EVENT_MOTIONCHANGE body:@{@"isMoving":@(event.isMoving), @"location":[event toDictionary]}];
     }];
-    [locationManager onActivityChange:^(TSActivityChangeEvent *event) {
+    listenerTokens[TSEventNameActivityChange] = [locationManager onActivityChange:^(TSActivityChangeEvent *event) {
         NSDictionary *params = @{@"activity": event.activity, @"confidence": @(event.confidence)};
         [me sendEvent:EVENT_ACTIVITYCHANGE body:params];
     }];
-    [locationManager onLocationFilter:^(TSLocationFilterEvent *event) {
+    listenerTokens[TSEventNameLocationFilter] = [locationManager onLocationFilter:^(TSLocationFilterEvent *event) {
         [me sendEvent:EVENT_LOCATIONFILTER body:[event toDictionary]];
     }];
-    [locationManager onHeartbeat:^(TSHeartbeatEvent *event) {
+    listenerTokens[TSEventNameHeartbeat] = [locationManager onHeartbeat:^(TSHeartbeatEvent *event) {
         [me sendEvent:EVENT_HEARTBEAT body:[event toDictionary]];
     }];
-    [locationManager onGeofence:^(TSGeofenceEvent *event) {
+    listenerTokens[TSEventNameGeofence] = [locationManager onGeofence:^(TSGeofenceEvent *event) {
         NSMutableDictionary *params = [[event toDictionary] mutableCopy];
         //[params setObject:[event.location toDictionary] forKey:@"location"];
         [me sendEvent:EVENT_GEOFENCE body:params];
     }];
-    [locationManager onGeofencesChange:^(TSGeofencesChangeEvent *event) {
+    listenerTokens[TSEventNameGeofencesChange] = [locationManager onGeofencesChange:^(TSGeofencesChangeEvent *event) {
         [me sendEvent:EVENT_GEOFENCESCHANGE body:[event toDictionary]];
     }];
-    [locationManager onHttp:^(TSHttpEvent *response) {
+    listenerTokens[TSEventNameHttp] = [locationManager onHttp:^(TSHttpEvent *response) {
         NSDictionary *params = @{@"success": @(response.isSuccess), @"status": @(response.statusCode), @"responseText":response.responseText};
         [me sendEvent:EVENT_HTTP body:params];
     }];
-    [locationManager onProviderChange:^(TSProviderChangeEvent *event) {
+    listenerTokens[TSEventNameProviderChange] = [locationManager onProviderChange:^(TSProviderChangeEvent *event) {
         [me sendEvent:EVENT_PROVIDERCHANGE body:[event toDictionary]];
     }];
-    [locationManager onSchedule:^(TSScheduleEvent *event) {
+    listenerTokens[TSEventNameSchedule] = [locationManager onSchedule:^(TSScheduleEvent *event) {
         [me sendEvent:EVENT_SCHEDULE body:event.state];
     }];
-    [locationManager onPowerSaveChange:^(TSPowerSaveChangeEvent *event) {
+    listenerTokens[TSEventNamePowerSaveChange] = [locationManager onPowerSaveChange:^(TSPowerSaveChangeEvent *event) {
         [me sendEvent:EVENT_POWERSAVECHANGE body:@(event.isPowerSaveMode)];
     }];
-    [locationManager onConnectivityChange:^(TSConnectivityChangeEvent *event) {
+    listenerTokens[TSEventNameConnectivityChange] = [locationManager onConnectivityChange:^(TSConnectivityChangeEvent *event) {
         NSDictionary *params = @{@"connected":@(event.hasConnection)};
         [me sendEvent:EVENT_CONNECTIVITYCHANGE body:params];
     }];
-    [locationManager onEnabledChange:^(TSEnabledChangeEvent *event) {
+    listenerTokens[TSEventNameEnabledChange] = [locationManager onEnabledChange:^(TSEnabledChangeEvent *event) {
         [me sendEvent:EVENT_ENABLEDCHANGE body:@(event.enabled)];
     }];
-    [locationManager onAuthorization:^(TSAuthorizationEvent *event) {
+    listenerTokens[TSEventNameAuthorization] = [locationManager onAuthorization:^(TSAuthorizationEvent *event) {
         [me sendEvent:EVENT_AUTHORIZATION body:[event toDictionary]];
     }];
 }
@@ -376,8 +381,10 @@ RCT_EXPORT_METHOD(getCurrentPosition:(NSDictionary*)options resolve:(RCTPromiseR
 
 RCT_EXPORT_METHOD(watchPosition:(NSDictionary*)options resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject)
 {
+    // (WO-245) Weak: the SDK keeps this block for as long as the watch runs, which kept the whole module alive.
+    __typeof(self) __weak me = self;
     TSWatchPositionRequest *request = [TSWatchPositionRequest requestWithSuccess:^(TSLocationStreamEvent *event) {
-        [self sendEvent:EVENT_WATCHPOSITION body:[event.locationEvent toDictionary]];
+        [me sendEvent:EVENT_WATCHPOSITION body:[event.locationEvent toDictionary]];
     } failure:^(NSError *error) {
         // No reject; stream API
     }];
@@ -389,12 +396,14 @@ RCT_EXPORT_METHOD(watchPosition:(NSDictionary*)options resolve:(RCTPromiseResolv
     if (options[@"timeout"])            { request.timeout = [options[@"timeout"] doubleValue]; }
 
     NSInteger watchId = [locationManager watchPosition:request];
+    [watchIds addObject:@(watchId)];
     resolve(@(watchId));
 }
 
 RCT_EXPORT_METHOD(stopWatchPosition:(NSInteger)watchId resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject)
 {
     [locationManager stopWatchPosition:watchId];
+    [watchIds removeObject:@(watchId)];
     resolve(@(YES));
 }
 
@@ -746,9 +755,30 @@ RCT_EXPORT_METHOD(playSound:(NSString*)soundId resolve:(RCTPromiseResolveBlock)r
     [locationManager log:@"info" message:@"[RNBackgroundGeolocation stopObserving]"];
 }
 
+// (WO-245) Only what this instance opened.  -removeListeners clears the whole process, and after a reload the new
+// module's listeners may already be there.
+- (void)closeSubscriptions {
+    [listenerTokens enumerateKeysAndObjectsUsingBlock:^(NSString *event, NSString *token, BOOL *stop) {
+        [self->locationManager removeListener:event token:token];
+    }];
+    [listenerTokens removeAllObjects];
+    for (NSNumber *watchId in watchIds) {
+        [locationManager stopWatchPosition:watchId.integerValue];
+    }
+    [watchIds removeAllObjects];
+}
+
+// React Native is tearing this instance down (a reload).
+- (void)invalidate
+{
+    [self closeSubscriptions];
+    [super invalidate];
+}
+
 - (void)dealloc
 {
-    [locationManager removeListeners];
+    // Again: a ready() or watchPosition() already queued can run after -invalidate.
+    [self closeSubscriptions];
     locationManager = nil;
 }
 
